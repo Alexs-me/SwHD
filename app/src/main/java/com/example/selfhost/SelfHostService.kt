@@ -10,11 +10,13 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.example.MainActivity
 import com.example.R
 import java.io.File
 import java.io.FileOutputStream
+import org.json.JSONObject
 
 /**
  * Dedicated ":selfhost" foreground service matching StatusDrop's process isolation design.
@@ -22,6 +24,41 @@ import java.io.FileOutputStream
  * tracks lifecycle when an embedded nodejs-mobile runtime (libnode.so) is present.
  */
 class SelfHostService : Service() {
+
+    private external fun startNodeWithArguments(arguments: Array<String>): Int
+
+    private fun startNodeRuntime() {
+        synchronized(runtimeLock) {
+            if (runtimeStarted) {
+                Log.i(TAG, "Runtime Node.js sudah dimulai pada proses :selfhost.")
+                return
+            }
+            runtimeStarted = true
+        }
+
+        Thread({
+            try {
+                // nodejs-mobile exposes node::Start through this JNI entry point.
+                System.loadLibrary("node")
+                System.loadLibrary("native-lib")
+
+                val paths = SelfHostConfig.resolvePaths(this)
+                val bootstrap = buildString {
+                    append("process.env.SD_DATA_DIR=").append(JSONObject.quote(paths.dataDir.absolutePath)).append(";")
+                    append("process.env.SD_TMP_DIR=").append(JSONObject.quote(paths.tmpDir.absolutePath)).append(";")
+                    append("process.env.SD_CLIPS_DIR=").append(JSONObject.quote(paths.clipsDir.absolutePath)).append(";")
+                    append("process.chdir(").append(JSONObject.quote(paths.scriptDir.absolutePath)).append(");")
+                    append("require(").append(JSONObject.quote(File(paths.scriptDir, SelfHostConfig.SCRIPT_MAIN).absolutePath)).append(");")
+                }
+
+                Log.i(TAG, "Menjalankan Node.js self-host pada proses :selfhost.")
+                val exitCode = startNodeWithArguments(arrayOf("node", "-e", bootstrap))
+                Log.e(TAG, "Runtime Node.js berhenti dengan kode: $exitCode")
+            } catch (error: Throwable) {
+                Log.e(TAG, "Gagal menjalankan runtime Node.js.", error)
+            }
+        }, "swciputih-node-runtime").start()
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -36,7 +73,13 @@ class SelfHostService : Service() {
                 val message = intent.getStringExtra(EXTRA_MESSAGE)
                     ?: "Menyiapkan bot self-host lokal…"
                 promoteForeground(message)
-                deployBundledScripts(this)
+                val deployed = deployBundledScripts(this)
+                if (!deployed) {
+                    Log.e(TAG, "Gagal menyalin project Node.js ke penyimpanan aplikasi.")
+                    stopSelf(startId)
+                    return START_NOT_STICKY
+                }
+                startNodeRuntime()
             }
         }
         return START_NOT_STICKY
@@ -68,6 +111,10 @@ class SelfHostService : Service() {
     }
 
     companion object {
+        private const val TAG = "SwHD-SelfHost"
+        private val runtimeLock = Any()
+        @Volatile private var runtimeStarted = false
+
         const val CHANNEL_ID = "swciputih_selfhost"
         const val NOTIFICATION_ID = 2002
         const val ACTION_START = "com.example.action.SELFHOST_START"
@@ -97,21 +144,37 @@ class SelfHostService : Service() {
         fun deployBundledScripts(context: Context): Boolean {
             return runCatching {
                 val paths = SelfHostConfig.resolvePaths(context)
-                val files = listOf(
-                    SelfHostConfig.SCRIPT_MAIN,
-                    SelfHostConfig.SCRIPT_BOT,
-                    SelfHostConfig.SCRIPT_PACKAGE
+                // Do not delete the directory: the :selfhost process may already be
+                // running while the UI process is recreated.
+                paths.scriptDir.mkdirs()
+                copyAssetTree(
+                    context = context,
+                    assetPath = SelfHostConfig.ASSETS_DIR,
+                    target = paths.scriptDir
                 )
-                for (name in files) {
-                    val target = File(paths.scriptDir, name)
-                    context.assets.open("${SelfHostConfig.ASSETS_DIR}/$name").use { input ->
-                        FileOutputStream(target).use { output ->
-                            input.copyTo(output)
-                        }
-                    }
-                }
-                true
+                File(paths.scriptDir, SelfHostConfig.SCRIPT_MAIN).isFile &&
+                    File(paths.scriptDir, SelfHostConfig.SCRIPT_BOT).isFile &&
+                    File(paths.scriptDir, SelfHostConfig.SCRIPT_PACKAGE).isFile &&
+                    File(paths.scriptDir, "node_modules").isDirectory
+            }.onFailure {
+                Log.e(TAG, "Gagal deploy project self-host.", it)
             }.getOrDefault(false)
+        }
+
+        private fun copyAssetTree(context: Context, assetPath: String, target: File) {
+            val children = context.assets.list(assetPath).orEmpty()
+            if (children.isNotEmpty()) {
+                target.mkdirs()
+                children.forEach { child ->
+                    copyAssetTree(context, "$assetPath/$child", File(target, child))
+                }
+                return
+            }
+
+            target.parentFile?.mkdirs()
+            context.assets.open(assetPath).use { input ->
+                FileOutputStream(target).use { output -> input.copyTo(output) }
+            }
         }
 
         fun start(context: Context, message: String = "Bot self-host aktif di perangkat") {

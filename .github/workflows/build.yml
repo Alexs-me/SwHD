@@ -37,7 +37,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          mkdir -p /tmp/node-mobile app/src/main/jniLibs
+          mkdir -p /tmp/node-mobile app/src/main/jniLibs app/libnode/include
 
           # Ambil metadata release terbaru dari nodejs-mobile/nodejs-mobile (fallback ke janeasystems jika perlu)
           RELEASE_JSON=$(curl -fsSL -H "Accept: application/vnd.github+json" \
@@ -63,7 +63,7 @@ jobs:
           while IFS= read -r -d '' so_file; do
             abi=$(basename "$(dirname "$so_file")")
             case "$abi" in
-              arm64-v8a|armeabi-v7a|x86_64|x86)
+              arm64-v8a)
                 mkdir -p "app/src/main/jniLibs/$abi"
                 cp "$so_file" "app/src/main/jniLibs/$abi/libnode.so"
                 copied=$((copied + 1))
@@ -71,8 +71,18 @@ jobs:
             esac
           done < <(find /tmp/node-mobile/extracted -name "libnode.so" -print0)
 
-          test "$copied" -gt 0
-          find app/src/main/jniLibs -type f -ls
+          test "$copied" -eq 1
+
+          NODE_HEADER=$(find /tmp/node-mobile/extracted -path '*/include/node/node.h' -print -quit)
+          if [ -z "$NODE_HEADER" ]; then
+            echo "node.h tidak ditemukan pada arsip nodejs-mobile."
+            exit 1
+          fi
+          NODE_INCLUDE_DIR=$(dirname "$(dirname "$NODE_HEADER")")
+          cp -R "$NODE_INCLUDE_DIR/." app/libnode/include/
+
+          test -f app/libnode/include/node/node.h
+          find app/src/main/jniLibs app/libnode/include -maxdepth 4 -type f -ls
 
       - name: Prepare Node self-host project
         run: |

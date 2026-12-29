@@ -17,3 +17,6 @@ local.properties
 .env
 debug.keystore
 .android-preview/
+
+# Generated production dependencies for the embedded Node.js runtime
+app/src/main/assets/selfhost/node_modules/

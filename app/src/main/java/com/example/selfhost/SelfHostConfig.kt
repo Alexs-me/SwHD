@@ -77,10 +77,9 @@ object SelfHostConfig {
      * Checks whether the embedded nodejs-mobile native runtime (libnode.so) is present
      * in this APK build.
      */
-    fun hasNativeNodeRuntime(): Boolean {
-        return runCatching {
-            System.loadLibrary("node")
-            true
-        }.getOrDefault(false)
+    fun hasNativeNodeRuntime(context: Context): Boolean {
+        // Do not load libnode in the UI process: Node is started only inside :selfhost.
+        val nativeDir = context.applicationContext.applicationInfo.nativeLibraryDir
+        return File(nativeDir, "libnode.so").isFile
     }
 }

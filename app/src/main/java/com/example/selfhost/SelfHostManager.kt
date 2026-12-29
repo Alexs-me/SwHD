@@ -39,7 +39,7 @@ class SelfHostManager(private val context: Context) {
     val uiState: StateFlow<SelfHostUiState> = _uiState.asStateFlow()
 
     init {
-        val hasNode = SelfHostConfig.hasNativeNodeRuntime()
+        val hasNode = SelfHostConfig.hasNativeNodeRuntime(appContext)
         val deployed = SelfHostService.deployBundledScripts(appContext)
         _uiState.update {
             it.copy(
