@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'mobile/swciputih_app/**'
-      - 'mobile/swciputih_app/selfhost/**'
+      - 'mobile/swhite_app/**'
+      - 'mobile/swhite_app/selfhost/**'
       - '.github/workflows/build-android-apk.yml'
   workflow_dispatch:
 
@@ -44,35 +44,23 @@ jobs:
         with:
           node-version: '20'
           cache: npm
-          cache-dependency-path: mobile/swciputih_app/selfhost/package-lock.json
+          cache-dependency-path: mobile/swhite_app/selfhost/package-lock.json
 
       - name: Accept Android SDK licenses
         run: yes | flutter doctor --android-licenses
 
       - name: Get Flutter dependencies
-        working-directory: mobile/swciputih_app
+        working-directory: mobile/swhite_app
         run: flutter pub get
 
-      - name: Build MAX APK (includes self-host WhatsApp bridge)
-        working-directory: mobile/swciputih_app
+      - name: Build APK
+        working-directory: mobile/swhite_app
         run: flutter build apk --debug --flavor max --target-platform android-arm64 --split-per-abi
 
-      - name: Build Global APK
-        working-directory: mobile/swciputih_app
-        run: flutter build apk --debug --flavor global --target-platform android-arm64 --split-per-abi
-
-      - name: Upload MAX APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SwCiputih-MAX-Android-APK
-          path: mobile/swciputih_app/build/app/outputs/flutter-apk/*-max-debug.apk
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Upload Global APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: SwCiputih-Global-Android-APK
-          path: mobile/swciputih_app/build/app/outputs/flutter-apk/*-global-debug.apk
+          name: Swhite-Android-APK
+          path: mobile/swhite_app/build/app/outputs/flutter-apk/*-max-debug.apk
           if-no-files-found: error
           retention-days: 30

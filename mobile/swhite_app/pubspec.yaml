@@ -1,0 +1,40 @@
+name: swhite
+description: "Swhite: private on-device WhatsApp Status media preparation and delivery."
+publish_to: 'none'
+version: 1.1.2+10
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  qr_flutter: ^4.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  default-flavor: max
+  assets:
+    - assets/images/logo.png
+    - assets/images/background.jpg
+  fonts:
+    - family: GreatVibes
+      fonts:
+        - asset: assets/fonts/great_vibes.ttf
+    - family: PlusJakartaSans
+      fonts:
+    - family: GreatVibes
+      fonts:
+        - asset: assets/fonts/great_vibes.ttf
+        - asset: assets/fonts/plus_jakarta_sans.ttf
+    - family: JetBrainsMono
+      fonts:
+    - family: GreatVibes
+      fonts:
+        - asset: assets/fonts/great_vibes.ttf
+        - asset: assets/fonts/jetbrains_mono.ttf

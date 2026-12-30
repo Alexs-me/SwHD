@@ -11,11 +11,11 @@ baileys_auth/
 uploads/
 compressed/
 # Root only: the server's temp folder. A bare "assets/" also hid the Android
-# app's own images (mobile/swciputih_app/assets/), so the public app source
+# app's own images (mobile/swhite_app/assets/), so the public app source
 # could not be built.
 /assets/
 # Generated Play Store artwork and raw screenshots (not needed to build the app)
-mobile/swciputih_app/play/assets/
+mobile/swhite_app/play/assets/
 
 # ---- FFmpeg binaries (provided by ffmpeg-static / ffprobe-static) ----
 ffmpeg*
@@ -67,7 +67,7 @@ _*.ps1
 
 # ---- Android client source is public for GPL compliance ----
 # Build outputs, SDK paths, signing properties, and keystores remain excluded by
-# mobile/swciputih_app/.gitignore and mobile/swciputih_app/android/.gitignore.
+# mobile/swhite_app/.gitignore and mobile/swhite_app/android/.gitignore.
 
 # Agent-generated review artifacts
 semantic-review/
