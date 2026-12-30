@@ -156,7 +156,7 @@ class _VideoToolScreenState extends State<VideoToolScreen> {
               ? OutlinedButton.icon(onPressed: _busy ? null : _pick, icon: const Icon(Icons.video_library_outlined), label: const Text('Pilih Video'))
               : ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: Thumb(uri: Uri.file(_input!['path'] as String).toString(), video: true),
+                  leading: MediaThumb(uri: Uri.file(_input!['path'] as String).toString(), video: true),
                   title: Text(_input!['name'] as String, maxLines: 1, overflow: TextOverflow.ellipsis),
                   subtitle: Text(Swhite.size(_input!['size'] as int)),
                   trailing: IconButton(tooltip: 'Hapus', icon: const Icon(Icons.close), onPressed: _busy ? null : () => setState(() => _input = null)),

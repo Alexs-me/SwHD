@@ -5,17 +5,17 @@ import 'package:flutter/material.dart';
 import '../services/swhite_service.dart';
 
 /// Gambar kecil untuk foto atau video.
-class Thumb extends StatefulWidget {
-  const Thumb({super.key, required this.uri, required this.video, this.size = 56});
+class MediaThumb extends StatefulWidget {
+  const MediaThumb({super.key, required this.uri, required this.video, this.size = 56});
   final String uri;
   final bool video;
   final double size;
 
   @override
-  State<Thumb> createState() => _ThumbState();
+  State<MediaThumb> createState() => _MediaThumbState();
 }
 
-class _ThumbState extends State<Thumb> {
+class _MediaThumbState extends State<MediaThumb> {
   late final Future<Uint8List?> _bytes = Swhite.call<Uint8List>('thumbnail', {
     'uri': widget.uri,
     'video': widget.video,

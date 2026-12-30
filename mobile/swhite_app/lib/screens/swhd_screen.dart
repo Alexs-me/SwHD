@@ -294,7 +294,7 @@ class _SwhdScreenState extends State<SwhdScreen> {
               for (final source in _sources)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: Thumb(uri: Uri.file(source.path).toString(), video: !source.isPhoto),
+                  leading: MediaThumb(uri: Uri.file(source.path).toString(), video: !source.isPhoto),
                   title: Text(source.name, maxLines: 1, overflow: TextOverflow.ellipsis),
                   subtitle: Text(Swhite.size(source.sizeBytes)),
                 ),

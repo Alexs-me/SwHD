@@ -100,7 +100,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           child: Card(
             child: ListTile(
               key: ValueKey(item['uri']),
-              leading: Thumb(uri: item['uri'] as String, video: (item['mime'] as String).startsWith('video/')),
+              leading: MediaThumb(uri: item['uri'] as String, video: (item['mime'] as String).startsWith('video/')),
               title: Text(item['name'] as String, maxLines: 1, overflow: TextOverflow.ellipsis),
               subtitle: Text('${_kinds[item['kind']]} • ${Swhite.size(item['size'] as int)}\n${_when(item['time'] as int)}'),
               isThreeLine: true,
