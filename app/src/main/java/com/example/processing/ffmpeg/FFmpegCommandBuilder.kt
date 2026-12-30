@@ -76,7 +76,7 @@ object FFmpegCommandBuilder {
         val args = mutableListOf(
             "-y",
             "-hide_banner",
-            "-loglevel", "info"
+            "-loglevel", "warning"
         )
 
         if (plan.startSeconds > 0.0) {
@@ -137,6 +137,9 @@ object FFmpegCommandBuilder {
         args.add("-1")
         args.add("-movflags")
         args.add("+faststart")
+        // WAstatus caps software x264 parallelism to keep mobile thermals/RAM stable.
+        args.add("-threads")
+        args.add("2")
         args.add(plan.outputPath)
 
         return args.toTypedArray()
@@ -158,7 +161,7 @@ object FFmpegCommandBuilder {
         return arrayOf(
             "-y",
             "-hide_banner",
-            "-loglevel", "info",
+            "-loglevel", "warning",
             "-loop", "1",
             "-framerate", "30",
             "-i", renderedPngPath,
@@ -185,6 +188,7 @@ object FFmpegCommandBuilder {
             "-ac", "2",
             "-map_metadata", "-1",
             "-movflags", "+faststart",
+            "-threads", "2",
             outputPath
         )
     }

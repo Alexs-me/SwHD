@@ -56,9 +56,20 @@ class SelfHostManager(private val context: Context) {
         scope.launch {
             socketClient.events.collect { event -> handleBotEvent(event) }
         }
-        // Automatically attach if a bridge.json file is already active on disk
-        if (paths.bridgeFile.exists()) {
-            scope.launch { connectFromBridgeFile() }
+        // Start the embedded bot and attach to its local bridge automatically.
+        // This runs from the app process while the user is opening the app, so
+        // Android can promote the service to a foreground service legitimately.
+        // startSelfHostServiceAndConnect() first reuses a live bridge.json and
+        // only starts a new Node process when no healthy bridge is available.
+        if (hasNode && deployed) {
+            scope.launch {
+                startSelfHostServiceAndConnect().onFailure { error ->
+                    android.util.Log.w(
+                        "SwCiputihSelfHost",
+                        "Automatic self-host startup failed: ${error.message}"
+                    )
+                }
+            }
         }
     }
 
