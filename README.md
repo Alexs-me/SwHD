@@ -177,3 +177,15 @@ Issues and pull requests are welcome. Please run `npm test` for backend changes 
 ## Disclaimer
 
 StatusDrop is independent and is not affiliated with, endorsed by, or sponsored by WhatsApp LLC or Meta Platforms, Inc. WhatsApp is a trademark of WhatsApp LLC. Delivery uses the unofficial Baileys library through linked devices, both on the StatusDrop numbers and, in MAX, on the number you link, so WhatsApp can change or restrict it without notice.
+
+## Build installable APK with GitHub Actions
+
+The workflow `.github/workflows/build-android-apk.yml` builds Android APKs on GitHub Actions whenever relevant mobile/selfhost files are pushed to `main`, or when started manually from the Actions tab.
+
+It creates two installable ARM64 debug APK artifacts:
+- `SwCiputih-MAX-Android-APK`: includes the on-device Node.js runtime and WhatsApp self-host bridge.
+- `SwCiputih-Global-Android-APK`: global edition without the self-host bridge.
+
+To download: open the repository's **Actions** tab, select the successful **Build Android APK** run, then download the artifact under **Artifacts**. Extract the downloaded artifact ZIP and install the APK on an Android 10+ ARM64 device.
+
+These are debug-signed APKs intended for personal testing. They are installable, but are not Play Store release builds. GitHub-hosted runners may generate a new debug signing key on later runs, so Android may require uninstalling the older debug build before installing a newer one. The `MAX` flavor uses application ID `com.wastatusvideo.statusdrop.max.dev` for this debug build.
