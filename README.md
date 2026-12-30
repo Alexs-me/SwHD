@@ -20,3 +20,11 @@ View your app in AI Studio: https://ai.studio/apps/9672a570-c6a5-4d0c-9f57-7cebd
 5. Remove this line from the app's `build.gradle.kts` file: `signingConfig = signingConfigs.getByName("debugConfig")`
 6. Run the app on an emulator or physical device
 7. If you have already published your app in AI Studio, please [request upload key reset](https://support.google.com/googleplay/android-developer/answer/9842756#zippy=%2Crequest-an-upload-key-reset) in Google Play Console.
+
+## Perilaku pengiriman otomatis WhatsApp
+
+- Setelah bridge aktif dan sesi WhatsApp yang tersimpan berhasil tersambung, batch klip baru pada baki pengiriman dikirim otomatis ke chat Pesan Diri Sendiri.
+- Tombol pengiriman manual, uji kirim, pemutusan sesi WhatsApp, dan generator kode ambil tidak ditampilkan lagi pada layar self-host.
+- Kontrol setelah WhatsApp terhubung hanya `PAUSE BOT` / `LANJUTKAN BOT`. Pause menghentikan pengiriman otomatis batch baru tanpa memutus sesi WhatsApp.
+- Status pause dan identitas batch terakhir yang sudah dikirim disimpan di preferensi aplikasi agar pengiriman tidak terulang hanya karena layar/aplikasi dibuka ulang.
+- Kredensial Baileys tetap disimpan di direktori data self-host (`auth/`). Menyalakan bot kembali akan mencoba memakai sesi tersebut; pairing ulang hanya diperlukan jika sesi WhatsApp benar-benar logout/kedaluwarsa atau dihapus oleh WhatsApp.

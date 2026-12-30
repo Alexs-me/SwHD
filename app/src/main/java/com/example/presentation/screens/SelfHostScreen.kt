@@ -34,6 +34,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -44,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
@@ -82,31 +84,34 @@ import com.example.utils.Formatters
 fun SelfHostScreen(
     uiState: SelfHostUiState,
     clipsToSend: List<ProcessedVideo>,
-    onConnectBridgeFile: () -> Unit,
     onConnectManualBridge: (host: String, port: Int, token: String) -> Unit,
     onStartSelfHostService: () -> Unit,
-    onVerify: () -> Unit,
     onRequestPairingCode: (String) -> Unit,
     onRequestQrPairing: () -> Unit,
     onCancelLink: () -> Unit,
-    onSendTest: () -> Unit,
-    onLogout: () -> Unit,
-    onShutdown: () -> Unit,
     onSendToSelf: (List<ProcessedVideo>) -> Unit,
-    onArmCodeDelivery: (List<ProcessedVideo>) -> Unit,
-    onCancelArmedDelivery: () -> Unit,
     onRefreshLogs: () -> Unit,
     onShowMessage: (String) -> Unit,
     onPickMedia: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
+    val deliveryPrefs = remember(context) {
+        context.getSharedPreferences("selfhost_delivery", android.content.Context.MODE_PRIVATE)
+    }
     var linkTab by remember { mutableIntStateOf(0) } // 0 = Kode Pairing, 1 = QR Code
     var phoneInput by remember { mutableStateOf("") }
     var bridgeHostInput by remember { mutableStateOf(uiState.bridgeHost) }
     var bridgePortInput by remember { mutableStateOf(if (uiState.bridgePort > 0) uiState.bridgePort.toString() else "") }
     var bridgeTokenInput by remember { mutableStateOf("") }
     var showManualBridgeForm by remember { mutableStateOf(false) }
+    var deliveryPaused by remember {
+        mutableStateOf(deliveryPrefs.getBoolean("paused", false))
+    }
+    var lastAutoSendKey by remember {
+        mutableStateOf(deliveryPrefs.getString("last_auto_send_key", null))
+    }
 
     val qrBitmap = remember(uiState.qrData) {
         uiState.qrData?.let { SelfHostSecurity.renderQrBitmap(it, 512) }
@@ -114,6 +119,20 @@ fun SelfHostScreen(
 
     val bridgeConnected = uiState.bridgePhase == BridgeConnectionPhase.CONNECTED
     val isLinked = uiState.status.linked
+
+    // Send each newly prepared batch once after WhatsApp is linked.
+    val autoSendKey = remember(clipsToSend) {
+        clipsToSend.joinToString("|") { "${it.filePath}:${it.sizeBytes}:${it.durationMs}" }
+    }
+    LaunchedEffect(bridgeConnected, isLinked, deliveryPaused, autoSendKey, uiState.isBusy) {
+        if (bridgeConnected && isLinked && !deliveryPaused && clipsToSend.isNotEmpty()
+            && !uiState.isBusy && autoSendKey != lastAutoSendKey
+        ) {
+            lastAutoSendKey = autoSendKey
+            deliveryPrefs.edit().putString("last_auto_send_key", autoSendKey).apply()
+            onSendToSelf(clipsToSend)
+        }
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -289,50 +308,23 @@ fun SelfHostScreen(
                         )
                     }
                 } else {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         PixelButton(
-                            text = "VERIFIKASI",
-                            onClick = onVerify,
-                            style = PixelButtonStyle.SECONDARY,
-                            icon = Icons.Filled.CheckCircle,
-                            modifier = Modifier.weight(1f),
-                            testTag = "selfhost_verify_button"
-                        )
-                        PixelButton(
-                            text = "STOP BOT",
-                            onClick = onShutdown,
-                            style = PixelButtonStyle.DANGER,
-                            icon = Icons.Filled.PowerSettingsNew,
-                            modifier = Modifier.weight(1f),
-                            testTag = "selfhost_shutdown_button"
-                        )
-                    }
-                    if (isLinked) {
-                        Spacer(Modifier.height(8.dp))
-                        Row(
+                            text = if (deliveryPaused) "LANJUTKAN BOT" else "PAUSE BOT",
+                            onClick = {
+                                deliveryPaused = !deliveryPaused
+                                deliveryPrefs.edit().putBoolean("paused", deliveryPaused).apply()
+                            },
+                            style = if (deliveryPaused) PixelButtonStyle.PRIMARY else PixelButtonStyle.ACCENT,
+                            icon = if (deliveryPaused) Icons.Filled.Refresh else Icons.Filled.Cancel,
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            PixelButton(
-                                text = "UJI KIRIM",
-                                onClick = onSendTest,
-                                style = PixelButtonStyle.ACCENT,
-                                icon = Icons.AutoMirrored.Filled.Send,
-                                modifier = Modifier.weight(1f),
-                                testTag = "selfhost_send_test_button"
-                            )
-                            PixelButton(
-                                text = "PUTUS WA",
-                                onClick = onLogout,
-                                style = PixelButtonStyle.DANGER,
-                                icon = Icons.Filled.LinkOff,
-                                modifier = Modifier.weight(1f),
-                                testTag = "selfhost_logout_button"
-                            )
-                        }
+                            testTag = "selfhost_pause_resume_button"
+                        )
+                        Text(
+                            text = if (deliveryPaused) "Bot tetap terhubung. Pengiriman otomatis dijeda." else "Bot aktif. Klip baru akan otomatis dikirim ke Pesan Diri Sendiri.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextSecondary
+                        )
                     }
                 }
             }
@@ -597,74 +589,14 @@ fun SelfHostScreen(
                         )
                     }
 
-                    val armedCode = uiState.activeActivationCode ?: uiState.status.armed?.code
-                    if (!armedCode.isNullOrBlank()) {
-                        Spacer(Modifier.height(10.dp))
-                        PixelPanel(
-                            containerColor = SlotBackground,
-                            accentBorder = GoldAccent,
-                            contentPadding = PaddingValues(12.dp)
-                        ) {
-                            Text(
-                                text = "KODE AKTIVASI (KIRIM KE BOT WA)",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = TextSecondary
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    text = armedCode,
-                                    style = MaterialTheme.typography.displayLarge,
-                                    color = GoldAccent
-                                )
-                                PixelButton(
-                                    text = "SALIN",
-                                    onClick = {
-                                        clipboard.setText(AnnotatedString(armedCode))
-                                        onShowMessage("Kode aktivasi $armedCode disalin.")
-                                    },
-                                    style = PixelButtonStyle.ACCENT,
-                                    icon = Icons.Filled.ContentCopy,
-                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                                    testTag = "selfhost_copy_activation_code"
-                                )
-                            }
-                            Spacer(Modifier.height(8.dp))
-                            PixelButton(
-                                text = "BATALKAN KODE",
-                                onClick = onCancelArmedDelivery,
-                                style = PixelButtonStyle.DANGER,
-                                icon = Icons.Filled.Cancel,
-                                testTag = "selfhost_cancel_armed_button"
-                            )
-                        }
+                    if (bridgeConnected && isLinked) {
+                        Text(
+                            text = if (deliveryPaused) "Pengiriman otomatis sedang dijeda." else "Pengiriman otomatis aktif untuk setiap batch klip baru.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextSecondary
+                        )
                     }
 
-                    Spacer(Modifier.height(10.dp))
-                    if (bridgeConnected && isLinked) {
-                        PixelButton(
-                            text = "KIRIM KE DIRI SENDIRI",
-                            onClick = { onSendToSelf(clipsToSend) },
-                            style = PixelButtonStyle.PRIMARY,
-                            icon = Icons.AutoMirrored.Filled.Send,
-                            enabled = !uiState.isBusy,
-                            testTag = "selfhost_send_to_self_button"
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        PixelButton(
-                            text = "BUAT KODE AMBIL (9 KARAKTER)",
-                            onClick = { onArmCodeDelivery(clipsToSend) },
-                            style = PixelButtonStyle.ACCENT,
-                            icon = Icons.Filled.Key,
-                            enabled = !uiState.isBusy,
-                            testTag = "selfhost_arm_code_button"
-                        )
-                        Spacer(Modifier.height(8.dp))
-                    }
                 }
             }
         }

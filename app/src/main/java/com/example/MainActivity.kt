@@ -341,21 +341,14 @@ fun SwCiputihRoot(container: com.example.di.AppContainer) {
                             SelfHostScreen(
                                 uiState = selfHostUiState,
                                 clipsToSend = waClipsTray.ifEmpty { previewClips },
-                                onConnectBridgeFile = { viewModel.connectSelfHostFromBridgeFile() },
                                 onConnectManualBridge = { host, port, token ->
                                     viewModel.connectSelfHostManual(host, port, token)
                                 },
                                 onStartSelfHostService = { viewModel.startSelfHostService() },
-                                onVerify = { viewModel.verifySelfHost() },
                                 onRequestPairingCode = { num -> viewModel.requestSelfHostPairingCode(num) },
                                 onRequestQrPairing = { viewModel.requestSelfHostQr() },
                                 onCancelLink = { viewModel.cancelSelfHostLink() },
-                                onSendTest = { viewModel.sendSelfHostTest() },
-                                onLogout = { viewModel.logoutSelfHost() },
-                                onShutdown = { viewModel.shutdownSelfHost() },
                                 onSendToSelf = { clips -> viewModel.sendClipsToSelf(clips) },
-                                onArmCodeDelivery = { clips -> viewModel.armSelfHostCodeDelivery(clips) },
-                                onCancelArmedDelivery = { viewModel.cancelSelfHostArmedDelivery() },
                                 onRefreshLogs = { viewModel.refreshSelfHostLogs() },
                                 onShowMessage = { msg -> viewModel.showMessage(msg) },
                                 onPickMedia = { navigateSingleTop(Routes.PICKER) }
