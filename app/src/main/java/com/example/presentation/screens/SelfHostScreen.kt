@@ -220,9 +220,7 @@ fun SelfHostScreen(
                 if (!bridgeConnected) {
                     if (!uiState.hasNativeRuntime) {
                         Text(
-                            text = "Skrip bot.mjs & main.js sudah dibundel di perangkat (proses :selfhost). " +
-                                "APK ini belum menyertakan biner libnode.so (nodejs-mobile). " +
-                                "Sambungkan ke runner bot.mjs lokal di 127.0.0.1 atau kirim langsung ke WhatsApp di bawah.",
+                            text = "Runtime Node.js belum tersedia di APK ini. Build APK ARM64 melalui workflow GitHub Actions yang mengunduh libnode.so terlebih dahulu.",
                             style = MaterialTheme.typography.bodySmall,
                             color = TextSecondary
                         )
@@ -233,11 +231,8 @@ fun SelfHostScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         PixelButton(
-                            text = "CEK BRIDGE",
-                            onClick = {
-                                onStartSelfHostService()
-                                onConnectBridgeFile()
-                            },
+                            text = "NYALAKAN BOT",
+                            onClick = onStartSelfHostService,
                             style = PixelButtonStyle.PRIMARY,
                             icon = Icons.Filled.Refresh,
                             modifier = Modifier.weight(1f),
@@ -344,8 +339,9 @@ fun SelfHostScreen(
             }
         }
 
-        // Device Linking Panel (shown when bridge is connected and WhatsApp not yet linked)
-        if (bridgeConnected && !isLinked) {
+        // Keep the phone-number input visible before the bridge is ready, like
+        // the reference app. Pairing actions remain disabled until the local bot connects.
+        if (!isLinked) {
             item {
                 PixelPanel {
                     Text(
@@ -360,6 +356,14 @@ fun SelfHostScreen(
                         color = TextSecondary
                     )
                     Spacer(Modifier.height(10.dp))
+                    if (!bridgeConnected) {
+                        Text(
+                            text = "Isi nomor terlebih dahulu. Nyalakan bot melalui tombol NYALAKAN BOT; tombol penautan akan aktif setelah bot siap.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = TextSecondary
+                        )
+                        Spacer(Modifier.height(8.dp))
+                    }
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -387,7 +391,8 @@ fun SelfHostScreen(
                         OutlinedTextField(
                             value = phoneInput,
                             onValueChange = { phoneInput = it.filter { ch -> ch.isDigit() || ch == '+' || ch == ' ' } },
-                            label = { Text("Nomor WA (kode negara, contoh 62812…)") },
+                            label = { Text("Nomor WhatsApp dengan kode negara") },
+                            placeholder = { Text("6281234567890") },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                             colors = pixelTextFieldColors(),
@@ -442,7 +447,7 @@ fun SelfHostScreen(
                                 onClick = { onRequestPairingCode(phoneInput) },
                                 style = PixelButtonStyle.PRIMARY,
                                 icon = Icons.Filled.Smartphone,
-                                enabled = !uiState.isBusy,
+                                enabled = bridgeConnected && !uiState.isBusy,
                                 modifier = Modifier.weight(1f),
                                 testTag = "selfhost_request_code_button"
                             )
@@ -500,7 +505,7 @@ fun SelfHostScreen(
                                 onClick = onRequestQrPairing,
                                 style = PixelButtonStyle.PRIMARY,
                                 icon = Icons.Filled.QrCode2,
-                                enabled = !uiState.isBusy,
+                                enabled = bridgeConnected && !uiState.isBusy,
                                 modifier = Modifier.weight(1f),
                                 testTag = "selfhost_request_qr_button"
                             )

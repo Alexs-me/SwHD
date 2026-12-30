@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.io.ByteArrayOutputStream
@@ -92,6 +93,7 @@ class SelfHostManager(private val context: Context) {
                 _uiState.update {
                     it.copy(
                         bridgePhase = BridgeConnectionPhase.CONNECTED,
+                        isBusy = false,
                         status = status,
                         statusNote = if (status.linked) {
                             "Terhubung ke WhatsApp ${SelfHostSecurity.maskPhoneDigits(status.me.orEmpty())}"
@@ -111,6 +113,7 @@ class SelfHostManager(private val context: Context) {
                         } else {
                             BridgeConnectionPhase.RUNTIME_MISSING
                         },
+                        isBusy = false,
                         errorNote = err.message ?: "Gagal tersambung ke bridge self-host.",
                         statusNote = null
                     )
@@ -120,10 +123,71 @@ class SelfHostManager(private val context: Context) {
         return result
     }
 
-    fun startSelfHostServiceIfAvailable() {
-        SelfHostService.deployBundledScripts(appContext)
-        SelfHostService.start(appContext, "Menunggu bridge self-host pada 127.0.0.1")
+    suspend fun startSelfHostServiceAndConnect(): Result<SelfHostStatus> {
+        if (!SelfHostConfig.hasNativeNodeRuntime(appContext)) {
+            val message = "Runtime Node.js belum tersedia di APK ini (libnode.so tidak ditemukan untuk ARM64)."
+            _uiState.update {
+                it.copy(
+                    bridgePhase = BridgeConnectionPhase.RUNTIME_MISSING,
+                    errorNote = message,
+                    statusNote = null
+                )
+            }
+            return Result.failure(SelfHostException("RUNTIME_MISSING", message))
+        }
+
+        if (!SelfHostService.deployBundledScripts(appContext)) {
+            val message = "File bot self-host atau dependensi node_modules belum berhasil dipasang."
+            _uiState.update { it.copy(errorNote = message, statusNote = null) }
+            return Result.failure(SelfHostException("DEPLOY_FAILED", message))
+        }
+
+        // Reuse an already-running bot before clearing any stale bridge metadata.
+        readBridgeJson(paths.bridgeFile)?.let { existing ->
+            val attached = connectManual(existing.host, existing.port, existing.token)
+            if (attached.isSuccess) return attached
+        }
+        // A stale bridge file must not make the polling loop repeatedly connect
+        // to an old port/token while the new Node process is starting.
+        runCatching { paths.bridgeFile.delete() }
+
+        _uiState.update {
+            it.copy(
+                bridgePhase = BridgeConnectionPhase.CONNECTING,
+                isBusy = true,
+                errorNote = null,
+                statusNote = "Menyalakan bot WhatsApp di perangkat…"
+            )
+        }
+        SelfHostService.start(appContext, "Menyalakan bot WhatsApp lokal…")
+
+        // The bridge file is written only after Node has loaded bot.mjs and the
+        // TCP server has successfully bound to 127.0.0.1. Do not read it just
+        // once immediately after startForegroundService(), which is asynchronous.
+        var connectionFailure: Result<SelfHostStatus>? = null
+        for (attempt in 0 until 80) {
+            val bridge = readBridgeJson(paths.bridgeFile)
+            if (bridge != null) {
+                val result = connectManual(bridge.host, bridge.port, bridge.token)
+                if (result.isSuccess) return result
+                connectionFailure = result
+                break
+            }
+            delay(250)
+        }
+        connectionFailure?.let { return it }
+
         refreshLogs()
+        val message = "Bot belum siap setelah 20 detik. Periksa log self-host: kemungkinan Node.js gagal dimulai atau bot.mjs gagal dimuat."
+        _uiState.update {
+            it.copy(
+                bridgePhase = BridgeConnectionPhase.DISCONNECTED,
+                isBusy = false,
+                errorNote = message,
+                statusNote = null
+            )
+        }
+        return Result.failure(SelfHostException("BRIDGE_START_TIMEOUT", message))
     }
 
     suspend fun requestPairingCode(rawNumber: String): Result<SelfHostStatus> {

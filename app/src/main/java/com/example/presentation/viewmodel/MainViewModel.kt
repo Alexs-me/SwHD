@@ -274,7 +274,9 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun startSelfHostService() {
-        container.selfHostManager.startSelfHostServiceIfAvailable()
+        viewModelScope.launch {
+            container.selfHostManager.startSelfHostServiceAndConnect()
+        }
     }
 
     fun verifySelfHost() {
