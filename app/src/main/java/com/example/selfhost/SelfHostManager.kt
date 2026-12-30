@@ -1,5 +1,6 @@
 package com.example.selfhost
 
+import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -137,7 +138,7 @@ class SelfHostManager(private val context: Context) {
         }
 
         if (!SelfHostService.deployBundledScripts(appContext)) {
-            val message = "File bot self-host atau dependensi node_modules belum berhasil dipasang."
+            val message = "Bundle bot self-host belum berhasil disiapkan dari APK."
             _uiState.update { it.copy(errorNote = message, statusNote = null) }
             return Result.failure(SelfHostException("DEPLOY_FAILED", message))
         }
@@ -165,7 +166,7 @@ class SelfHostManager(private val context: Context) {
         // TCP server has successfully bound to 127.0.0.1. Do not read it just
         // once immediately after startForegroundService(), which is asynchronous.
         var connectionFailure: Result<SelfHostStatus>? = null
-        for (attempt in 0 until 80) {
+        for (attempt in 0 until 120) {
             val bridge = readBridgeJson(paths.bridgeFile)
             if (bridge != null) {
                 val result = connectManual(bridge.host, bridge.port, bridge.token)
@@ -178,7 +179,7 @@ class SelfHostManager(private val context: Context) {
         connectionFailure?.let { return it }
 
         refreshLogs()
-        val message = "Bot belum siap setelah 20 detik. Periksa log self-host: kemungkinan Node.js gagal dimulai atau bot.mjs gagal dimuat."
+        val message = "Bot belum siap setelah 30 detik. Periksa log self-host: kemungkinan Node.js gagal dimulai atau bot.mjs gagal dimuat."
         _uiState.update {
             it.copy(
                 bridgePhase = BridgeConnectionPhase.DISCONNECTED,
@@ -558,10 +559,21 @@ class SelfHostManager(private val context: Context) {
             val port = json.optInt("port", 0)
             val token = json.optString("token", "")
             val pid = json.optInt("pid", 0)
-            if (port in 1..65535 && token.isNotBlank()) {
+            if (port !in 1..65535 || token.isBlank() || !isSelfHostProcessAlive(pid)) {
+                file.delete()
+                null
+            } else {
                 BridgeInfo(port = port, token = token, pid = pid)
-            } else null
+            }
         }.getOrNull()
+    }
+
+    private fun isSelfHostProcessAlive(pid: Int): Boolean {
+        if (pid <= 0) return false
+        val manager = appContext.getSystemService(ActivityManager::class.java) ?: return false
+        return manager.runningAppProcesses.orEmpty().any { process ->
+            process.pid == pid && process.processName.endsWith(":selfhost")
+        }
     }
 
     private fun readMaskedLogs(): List<String> {

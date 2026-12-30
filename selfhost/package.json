@@ -1,0 +1,17 @@
+{
+  "name": "swciputih-selfhost-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bundled WhatsApp self-host bot for SwCiputih on nodejs-mobile 18.",
+  "license": "GPL-3.0-or-later",
+  "scripts": {
+    "bundle": "node build.mjs"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "7.0.0-rc13",
+    "pino": "^9.6.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

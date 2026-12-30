@@ -20,3 +20,9 @@ debug.keystore
 
 # Generated production dependencies for the embedded Node.js runtime
 app/src/main/assets/selfhost/node_modules/
+
+# Self-host build dependencies and fetched nodejs-mobile runtime
+/selfhost/node_modules/
+/app/src/main/jniLibs/
+/app/libnode/include/node/*
+!/app/libnode/include/node/.gitkeep

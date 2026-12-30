@@ -33,7 +33,6 @@ object SelfHostConfig {
     const val ASSETS_DIR = "selfhost"
     const val SCRIPT_MAIN = "main.js"
     const val SCRIPT_BOT = "bot.mjs"
-    const val SCRIPT_PACKAGE = "package.json"
 
     const val HD_STEPS_ID: String =
         "📱 *Cara posting Status Full HD:*\n" +
