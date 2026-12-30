@@ -79,7 +79,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ],
         ),
       ),
-      MenuCard(icon: Icons.dark_mode, title: 'Tema Aplikasi', subtitle: 'Gelap • Hijau', onTap: () => toast(context, 'Tema Swhite selalu gelap hijau.')),
+      MenuCard(icon: Icons.dark_mode, title: 'Tema Aplikasi', subtitle: 'Gelap • Hijau', onTap: () => toast(context, 'Tema Swhite selalu gelap hijau (DM owner kalau mau beda tema).')),
       MenuCard(icon: Icons.notifications, title: 'Notifikasi', subtitle: _notify ? 'Aktif' : 'Mati', onTap: _notifySheet),
       MenuCard(
         icon: Icons.storage,
@@ -101,8 +101,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           context: context,
           applicationName: 'Swhite',
           applicationVersion: appVersionName,
-          applicationLegalese: 'Dibuat oleh Ahmad Abqory, dikembangkan dari proyek '
-              'open-source WAstatus. Lisensi GPL-3.0.',
+          applicationLegalese: 'Dibuat oleh Ahmad Abqory Mudabighi, seorang mahasiswa dari '
+              'Universitas Ibn Khaldun Bogor. Project Lisensi GPL-3.0.',
         ),
       ),
       BigButton(icon: Icons.logout, label: 'Keluar Aplikasi', onPressed: SystemNavigator.pop),
@@ -111,7 +111,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         onTap: () => _guard(() => NativeVideoService().openExternalUrl(Uri.parse('https://www.instagram.com/abqoryme'))),
         child: const Padding(
           padding: EdgeInsets.all(12),
-          child: Text('by Ahmad Abqory', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'GreatVibes', fontSize: 34)),
+          child: Text('©abqoryme', textAlign: TextAlign.center, style: TextStyle(fontFamily: 'GreatVibes', fontSize: 34)),
         ),
       ),
     ],

@@ -47,6 +47,10 @@ class _SwhdScreenState extends State<SwhdScreen> {
     _nativeSub = _video.events.listen(_onNative, onError: (Object e) => _fail(e));
     _hostSub = _host.events.listen(_onHost);
     _restore();
+    
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _showLicenseInfo();
+    });
   }
 
   @override
@@ -258,6 +262,25 @@ class _SwhdScreenState extends State<SwhdScreen> {
     } catch (e) {
       _fail(e);
     }
+  }
+  
+    void _showLicenseInfo() {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Sumber & Lisensi Open-Source'),
+        content: const Text(
+          'Sistem pemrosesan media di fitur SwHD mengadaptasi proyek open-source WAstatus milik Shamanthnp1 di GitHub.\n\n'
+          'Dirilis di bawah lisensi GPL-3.0.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Mengerti Pak!'),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _check(String text) => Padding(
