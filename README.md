@@ -1,30 +1,20 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# SwCiputih
 
-# Run and deploy your AI Studio app
+SwCiputih is the branded Android client built on the WAstatus application engine. Flutter is the primary Android UI/runtime; native Android code provides the FFmpeg media-processing bridge, while the Node.js self-host service supports the optional WhatsApp bot delivery flow.
 
-This contains everything you need to run your app locally.
+## UI direction
 
-View your app in AI Studio: https://ai.studio/apps/9672a570-c6a5-4d0c-9f57-7cebd4f26665
+The visual identity is dark forest glassmorphism, inspired by the supplied reference image. Minecraft styling is retired. The UI uses translucent rounded surfaces, subtle glass borders, soft blurred green ambient lighting, and clean typography. The plant-store content in the reference is not copied; only its visual language is adapted to WAstatus features.
 
-## Run Locally
+## Build Android APK
 
-**Prerequisites:**  [Android Studio](https://developer.android.com/studio)
+```bash
+cd mobile/swciputih_app
+flutter pub get
+flutter test
+flutter build apk --flavor max --release --target-platform android-arm64
+```
 
+GitHub Actions builds debug APK artifacts on pushes to `main` and manual workflow dispatch. Release signing must be configured before producing a distributable signed release APK.
 
-1. Open Android Studio
-2. Select **Open** and choose the directory containing this project
-3. Allow Android Studio to fix any incompatibilities as it imports the project.
-4. Create a file named `.env` in the project directory and set `GEMINI_API_KEY` in that file to your Gemini API key (see `.env.example` for an example)
-5. Remove this line from the app's `build.gradle.kts` file: `signingConfig = signingConfigs.getByName("debugConfig")`
-6. Run the app on an emulator or physical device
-7. If you have already published your app in AI Studio, please [request upload key reset](https://support.google.com/googleplay/android-developer/answer/9842756#zippy=%2Crequest-an-upload-key-reset) in Google Play Console.
-
-## Perilaku pengiriman otomatis WhatsApp
-
-- Setelah bridge aktif dan sesi WhatsApp yang tersimpan berhasil tersambung, batch klip baru pada baki pengiriman dikirim otomatis ke chat Pesan Diri Sendiri.
-- Tombol pengiriman manual, uji kirim, pemutusan sesi WhatsApp, dan generator kode ambil tidak ditampilkan lagi pada layar self-host.
-- Kontrol setelah WhatsApp terhubung hanya `PAUSE BOT` / `LANJUTKAN BOT`. Pause menghentikan pengiriman otomatis batch baru tanpa memutus sesi WhatsApp.
-- Status pause dan identitas batch terakhir yang sudah dikirim disimpan di preferensi aplikasi agar pengiriman tidak terulang hanya karena layar/aplikasi dibuka ulang.
-- Kredensial Baileys tetap disimpan di direktori data self-host (`auth/`). Menyalakan bot kembali akan mencoba memakai sesi tersebut; pairing ulang hanya diperlukan jika sesi WhatsApp benar-benar logout/kedaluwarsa atau dihapus oleh WhatsApp.
+See [mobile/swciputih_app/README.md](mobile/swciputih_app/README.md), [mobile/swciputih_app/GLASSMORPHISM_DESIGN.md](mobile/swciputih_app/GLASSMORPHISM_DESIGN.md), and [SELF_HOSTING.md](SELF_HOSTING.md).

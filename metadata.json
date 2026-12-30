@@ -1,6 +1,0 @@
-{
-  "name": "SwCiputih",
-  "description": "Aplikasi kompresi dan pemotong video/foto status WhatsApp HD offline bergaya Minecraft Pixel UI berbasis logika WAstatus dan FFmpeg lokal.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
