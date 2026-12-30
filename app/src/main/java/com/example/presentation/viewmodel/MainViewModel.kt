@@ -319,15 +319,6 @@ class MainViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch { container.selfHostManager.cancelArmedDelivery() }
     }
 
-    fun sendClipsDirectWhatsApp(clips: List<ProcessedVideo>) {
-        val intent = container.selfHostManager.buildDirectWhatsAppIntent(clips)
-        if (intent != null) {
-            _events.tryEmit(UiEvent.LaunchShare(intent))
-        } else {
-            _events.tryEmit(UiEvent.ShowMessage("File klip tidak ditemukan."))
-        }
-    }
-
     fun refreshSelfHostLogs() {
         container.selfHostManager.refreshLogs()
     }

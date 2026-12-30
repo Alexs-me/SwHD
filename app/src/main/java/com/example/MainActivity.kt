@@ -356,7 +356,6 @@ fun SwCiputihRoot(container: com.example.di.AppContainer) {
                                 onSendToSelf = { clips -> viewModel.sendClipsToSelf(clips) },
                                 onArmCodeDelivery = { clips -> viewModel.armSelfHostCodeDelivery(clips) },
                                 onCancelArmedDelivery = { viewModel.cancelSelfHostArmedDelivery() },
-                                onSendDirectWhatsApp = { clips -> viewModel.sendClipsDirectWhatsApp(clips) },
                                 onRefreshLogs = { viewModel.refreshSelfHostLogs() },
                                 onShowMessage = { msg -> viewModel.showMessage(msg) },
                                 onPickMedia = { navigateSingleTop(Routes.PICKER) }

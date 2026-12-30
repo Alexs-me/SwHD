@@ -685,23 +685,34 @@ async function onMessages({ messages, type }) {
   }
 }
 
-// The same "post in full HD" steps the StatusDrop number sends (HD_STEPS in
-// server.js), so a bot reply looks like the regular one and matches the
-// in-app guide. Forwarding the received copy straight to Status makes
-// WhatsApp re-compress it; saving it and sending it again keeps full HD.
+// Sent as a separate WhatsApp text message only after every video has been sent.
 const HD_STEPS =
-  '📱 *How to post in full HD:*\n' +
-  '1. Tap the video, then tap ⬇ *Download* to save it\n' +
-  '2. Send it into any chat — easiest is *Message yourself* — via 📎 → *Gallery*\n' +
-  '   (add your caption right there in "Add a caption…" if you want one)\n' +
-  '3. On that *new* copy, tap the ↪ *Forward* icon → *My Status*\n' +
-  '4. Post — done!\n\n' +
-  '⚠️ *Important:* Steps 1–2 are what keep it in full HD — forwarding the original directly makes WhatsApp re-compress it. And do NOT edit or trim the video.';
+  '📱 *Cara posting Status Full HD:*\n' +
+  '1. Ketuk video, lalu ketuk ⬇ *Unduh* untuk menyimpannya.\n' +
+  '2. Kirim ulang video tersebut ke chat mana saja melalui 📎 → *Galeri*; paling mudah ke *Pesan ke diri sendiri*.\n' +
+  '3. Pada salinan baru tersebut, ketuk ↪ *Teruskan* → *Status Saya*.\n' +
+  '4. Posting — selesai!\n\n' +
+  '⚠️ *Penting:* Jangan meneruskan video asli langsung ke Status atau mengedit/memotong salinan baru jika ingin mempertahankan kualitasnya.';
 
 function botReplyText(count) {
   return '✅ Code verified!\n\n' +
     `Sending ${count} video${count > 1 ? 's' : ''} now...\n\n` +
-    HD_STEPS + '\n\nPlease wait a moment! 🎬';
+    'Please wait a moment! 🎬';
+}
+
+async function sendFullHdGuide(jid) {
+  try {
+    await withTimeout(
+      sock.sendMessage(jid, { text: HD_STEPS }),
+      30000,
+      'Sending the Full HD instructions',
+    );
+    log('Full HD instructions sent as a separate message after the videos');
+    return true;
+  } catch (error) {
+    log(`Full HD instructions could not be sent (${error.message})`);
+    return false;
+  }
 }
 
 async function deliverArmed(jid) {
@@ -720,6 +731,7 @@ async function deliverArmed(jid) {
       log(`instructions message failed (${error.message}); sending clips anyway`);
     }
     await sendClips(jid, delivery.clips, { paced: true });
+    await sendFullHdGuide(jid);
     if (armed === delivery) disarm('delivered');
     rememberDelivery(delivery.code, 'delivered', delivery.clips.length);
     emit('delivered', { total: delivery.clips.length, code: delivery.code });
@@ -847,7 +859,11 @@ const COMMANDS = {
       const jid = jidNormalizedUser(sock.user.id);
       await sendClips(jid, valid, { paced: false });
       log(`sent ${valid.length} clip(s) to the linked number's own chat`);
-      return { sent: valid.length, to: digitsOf(jid) };
+
+      // Send the guide as its own text message after all video messages.
+      // It is never attached to a video as a caption.
+      const guideSent = await sendFullHdGuide(jid);
+      return { sent: valid.length, to: digitsOf(jid), guideSent };
     } finally {
       sending = false;
       emitState();

@@ -95,7 +95,6 @@ fun SelfHostScreen(
     onSendToSelf: (List<ProcessedVideo>) -> Unit,
     onArmCodeDelivery: (List<ProcessedVideo>) -> Unit,
     onCancelArmedDelivery: () -> Unit,
-    onSendDirectWhatsApp: (List<ProcessedVideo>) -> Unit,
     onRefreshLogs: () -> Unit,
     onShowMessage: (String) -> Unit,
     onPickMedia: () -> Unit,
@@ -666,47 +665,7 @@ fun SelfHostScreen(
                         )
                         Spacer(Modifier.height(8.dp))
                     }
-                    PixelButton(
-                        text = "KIRIM LANGSUNG KE WHATSAPP",
-                        onClick = { onSendDirectWhatsApp(clipsToSend) },
-                        style = if (bridgeConnected && isLinked) PixelButtonStyle.DIRT else PixelButtonStyle.PRIMARY,
-                        icon = Icons.AutoMirrored.Filled.Send,
-                        testTag = "selfhost_direct_whatsapp_button"
-                    )
                 }
-            }
-        }
-
-        // HD_STEPS Guide (matches bot.mjs verbatim translated to Indonesian)
-        item {
-            PixelPanel {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "PANDUAN FULL HD",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = GoldAccent
-                    )
-                    PixelButton(
-                        text = "SALIN",
-                        onClick = {
-                            clipboard.setText(AnnotatedString(SelfHostConfig.HD_STEPS_ID))
-                            onShowMessage("Panduan Full HD disalin.")
-                        },
-                        style = PixelButtonStyle.SECONDARY,
-                        icon = Icons.Filled.ContentCopy,
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
-                    )
-                }
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = SelfHostConfig.HD_STEPS_ID,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
-                )
             }
         }
 

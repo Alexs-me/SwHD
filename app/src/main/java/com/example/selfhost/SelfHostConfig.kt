@@ -34,15 +34,6 @@ object SelfHostConfig {
     const val SCRIPT_MAIN = "main.js"
     const val SCRIPT_BOT = "bot.mjs"
 
-    const val HD_STEPS_ID: String =
-        "📱 *Cara posting Status Full HD:*\n" +
-            "1. Ketuk video, lalu ketuk ⬇ *Unduh* untuk menyimpannya\n" +
-            "2. Kirim ulang ke chat mana saja — paling mudah *Pesan ke diri sendiri* — lewat 📎 → *Galeri*\n" +
-            "   (tambahkan caption di situ jika perlu)\n" +
-            "3. Pada salinan *baru* tersebut, ketuk ikon ↪ *Teruskan* → *Status Saya*\n" +
-            "4. Posting — selesai!\n\n" +
-            "⚠️ *Penting:* Langkah 1–2 yang menjaga kualitas tetap Full HD — meneruskan langsung dari bot akan dikompresi ulang oleh WhatsApp. Jangan mengedit atau memotong video."
-
     data class Paths(
         val scriptDir: File,
         val dataDir: File,

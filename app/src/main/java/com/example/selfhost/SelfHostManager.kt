@@ -2,11 +2,9 @@ package com.example.selfhost
 
 import android.app.ActivityManager
 import android.content.Context
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Base64
-import androidx.core.content.FileProvider
 import com.example.domain.model.ProcessedVideo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -28,7 +26,7 @@ import java.util.TimeZone
 
 /**
  * Coordinates the local self-host bridge lifecycle, pairing flows, activation-code
- * delivery, masked log inspection, and WhatsApp direct handoff fallback.
+ * delivery and masked log inspection.
  */
 class SelfHostManager(private val context: Context) {
 
@@ -283,7 +281,7 @@ class SelfHostManager(private val context: Context) {
                     isBusy = false,
                     sendSent = sent,
                     sendTotal = sent,
-                    statusNote = "Terkirim $sent klip ke WhatsApp Anda! Cek chat lalu ikuti langkah Full HD."
+                    statusNote = "Terkirim $sent klip ke Pesan Diri Sendiri. Bot mengirim panduan Full HD sebagai pesan terpisah setelah video jika koneksi tersedia."
                 )
             }
         }.onFailure { err ->
@@ -366,40 +364,6 @@ class SelfHostManager(private val context: Context) {
 
     fun refreshLogs() {
         _uiState.update { it.copy(recentLogs = readMaskedLogs()) }
-    }
-
-    /**
-     * Direct WhatsApp / WhatsApp Business handoff using FileProvider when the embedded
-     * nodejs-mobile runtime isn't active. Preserves zero-server local delivery.
-     */
-    fun buildDirectWhatsAppIntent(clips: List<ProcessedVideo>): Intent? {
-        val validFiles = clips.map { File(it.filePath) }.filter { it.exists() && it.length() > 0L }
-        if (validFiles.isEmpty()) return null
-        val authority = "${appContext.packageName}.fileprovider"
-        val uris = ArrayList(validFiles.map { FileProvider.getUriForFile(appContext, authority, it) })
-
-        val base = if (uris.size == 1) {
-            Intent(Intent.ACTION_SEND).apply {
-                type = "video/mp4"
-                putExtra(Intent.EXTRA_STREAM, uris[0])
-            }
-        } else {
-            Intent(Intent.ACTION_SEND_MULTIPLE).apply {
-                type = "video/mp4"
-                putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
-            }
-        }
-        base.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-
-        val pm = appContext.packageManager
-        val waPkg = listOf("com.whatsapp", "com.whatsapp.w4b").firstOrNull { pkg ->
-            runCatching { pm.getPackageInfo(pkg, 0) }.isSuccess
-        }
-        if (waPkg != null) {
-            base.setPackage(waPkg)
-            return base
-        }
-        return Intent.createChooser(base, "Kirim klip ke WhatsApp")
     }
 
     private suspend fun buildPayloads(clips: List<ProcessedVideo>): List<SelfHostClipPayload> =
