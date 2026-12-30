@@ -78,8 +78,19 @@ object SelfHostConfig {
      * in this APK build.
      */
     fun hasNativeNodeRuntime(context: Context): Boolean {
-        // Do not load libnode in the UI process: Node is started only inside :selfhost.
-        val nativeDir = context.applicationContext.applicationInfo.nativeLibraryDir
-        return File(nativeDir, "libnode.so").isFile
+        // Native libraries may be stored directly inside the APK instead of being
+        // extracted to nativeLibraryDir. Check both locations without loading Node
+        // in the UI process (Node is started only inside :selfhost).
+        val app = context.applicationContext
+        val nativeDir = app.applicationInfo.nativeLibraryDir
+        if (File(nativeDir, "libnode.so").isFile) return true
+
+        return try {
+            java.util.zip.ZipFile(app.applicationInfo.sourceDir).use { apk ->
+                apk.getEntry("lib/arm64-v8a/libnode.so") != null
+            }
+        } catch (_: Exception) {
+            false
+        }
     }
 }

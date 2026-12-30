@@ -66,6 +66,14 @@ android {
       signingConfig = signingConfigs.getByName("debugConfig")
     }
   }
+  // Keep JNI libraries extracted under nativeLibraryDir so the runtime check
+  // and System.loadLibrary use the same predictable location across devices.
+  packaging {
+    jniLibs {
+      useLegacyPackaging = true
+    }
+  }
+
   externalNativeBuild {
     cmake {
       path = file("src/main/cpp/CMakeLists.txt")
