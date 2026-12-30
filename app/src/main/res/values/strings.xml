@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">SwCiputih</string>
+    <string name="notification_channel_name">Pemrosesan Video</string>
+    <string name="notification_channel_desc">Menampilkan progres pemrosesan video lokal SwCiputih</string>
+    <string name="notification_processing_title">Memproses media lokal…</string>
+    <string name="selfhost_channel_name">Self-Host WhatsApp</string>
+    <string name="selfhost_channel_desc">Menjaga layanan bot self-host SwCiputih tetap aktif saat mengirim klip</string>
+    <string name="selfhost_notification_title">Bot Self-Host SwCiputih</string>
+    <string name="nav_home">Beranda</string>
+    <string name="nav_pick">Pilih</string>
+    <string name="nav_queue">Proses</string>
+    <string name="nav_wa">Ambil WA</string>
+    <string name="nav_history">Riwayat</string>
+    <string name="nav_settings">Setelan</string>
+    <string name="action_pick_video">Pilih Video</string>
+    <string name="action_pick_photo">Pilih Foto</string>
+    <string name="action_pick_multi">Antre Banyak Media</string>
+    <string name="action_process">PROSES</string>
+    <string name="action_cancel">BATALKAN</string>
+    <string name="action_take_in_wa">AMBIL IN WA</string>
+    <string name="action_share">BAGIKAN</string>
+    <string name="action_reprocess">PROSES ULANG</string>
+    <string name="action_delete">HAPUS</string>
+    <string name="cd_app_logo">Logo SwCiputih</string>
+    <string name="cd_hero_banner">Ilustrasi dunia blok SwCiputih</string>
+    <string name="cd_empty_chest">Ilustrasi peti kosong pixel art</string>
+    <string name="cd_thumbnail">Thumbnail media</string>
+    <string name="cd_back">Kembali</string>
+    <string name="cd_play_pause">Putar atau jeda video</string>
+    <string name="cd_qr_pairing">Kode QR untuk menautkan WhatsApp</string>
+</resources>

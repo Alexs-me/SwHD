@@ -1,0 +1,40 @@
+name: statusdrop
+description: "SwCiputih Minecraft: local WhatsApp Status media processing and self-host delivery."
+publish_to: 'none'
+version: 1.1.2+10
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  in_app_update: ^4.2.5
+  qr_flutter: ^4.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  # Build editions (Android product flavors): global is the Google Play build,
+  # max adds self-host delivery. Pass --flavor global or --flavor max.
+  default-flavor: max
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/plus_jakarta_sans.ttf
+    - family: JetBrainsMono
+      fonts:
+        - asset: assets/fonts/jetbrains_mono.ttf
+    - family: Silkscreen
+      fonts:
+        - asset: assets/fonts/silkscreen.ttf
+  assets:
+    - assets/images/swciputih_hero.jpg
+    - assets/images/swciputih_empty_chest.jpg
+    - assets/images/swciputih_stone_tile.jpg
+    - assets/images/swciputih_app_icon.jpg
+    
